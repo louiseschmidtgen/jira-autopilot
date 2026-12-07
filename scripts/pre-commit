@@ -1,0 +1,15 @@
+#!/bin/sh
+# Block commits whose staged content contains tracker keys, internal hosts,
+# private document links, email addresses or secrets.
+# Install: ln -s ../../scripts/pre-commit .git/hooks/pre-commit
+set -eu
+
+top=$(git rev-parse --show-toplevel)
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+
+# Export exactly the staged blobs (not the working tree) and scan those.
+git diff --cached --name-only -z --diff-filter=ACMR \
+    | git checkout-index -z --stdin --prefix="$staged/"
+cd "$staged"
+PYTHONPATH="$top/src${PYTHONPATH:+:$PYTHONPATH}" python3 -m autopilot.guards.public_content .

@@ -1,0 +1,61 @@
+# Example autopilot configuration; every value shown is the default.
+# Copy to config/autopilot.yaml (gitignored) or $XDG_CONFIG_HOME/autopilot/config.yaml.
+
+loops:
+  dev_review_max_rounds: 3         # developer/reviewer rounds per step
+  pr_feedback_rounds_per_batch: 2  # fix rounds per PR feedback batch
+  pr_feedback_batches_per_pr: 4    # feedback batches handled per PR
+  spike_synth_critic_rounds: 2     # synthesiser/critic rounds for spikes
+  checklist_item_attempts: 2       # attempts per checklist item
+  card_lifetime_rounds: 12         # total rounds per card
+  card_g5_extensions: 2            # lifetime extensions granted at the G5 gate
+
+budgets:
+  per_step: 2.0           # USD per step
+  per_card_lifetime: 12.0 # USD per card over its lifetime
+  global_daily: 50.0      # USD across all cards per day
+  global_monthly: 400.0   # USD across all cards per month
+
+concurrency:
+  active_cards: 3    # cards worked in parallel
+  live_worktrees: 8  # git worktrees kept at once (>= active_cards)
+  build_slots: 2     # concurrent builds/test runs
+
+step:
+  wall_time_minutes: 45                # wall-clock cap per step
+  omp_task_max_concurrency: 2          # parallel omp subtasks
+  omp_task_max_runtime_ms: 1800000     # runtime cap per omp subtask
+  omp_task_soft_request_budget: 120    # soft request budget per omp subtask
+  omp_task_max_recursion_depth: 1      # nested omp subtask depth
+
+diff:
+  max_changed_lines: 600  # changed lines allowed per change
+  max_files: 20           # files touched per change
+
+github_polling:
+  pending_ci_interval_s: 120   # poll interval while CI is pending
+  idle_interval_s: 1800        # poll interval when idle
+  max_requests_per_hour: 500   # GitHub API request cap
+
+gates:
+  expiry_days: 7  # days before an unanswered approval gate expires
+
+models:
+  developer:   # implements changes
+    provider: github-copilot
+    model: claude-sonnet-5.5
+    family: claude
+  triage:      # classifies cards
+    provider: github-copilot
+    model: claude-sonnet-5.5
+    family: claude
+  reviewer:    # reviews; family must differ from developer
+    provider: github-copilot
+    model: gpt-5.2
+    family: gpt
+  escalation:  # hard cases; only role allowed to use openrouter
+    provider: github-copilot
+    model: claude-opus-5.5
+    family: claude
+
+state_dir: ~/.local/state/autopilot  # runtime state directory
