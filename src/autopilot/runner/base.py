@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal, Protocol, get_args
+from typing import Literal, Protocol, TypeGuard, get_args
 
 Role = Literal[
     "triager",
@@ -21,6 +21,15 @@ ROLES: tuple[Role, ...] = get_args(Role)
 
 StepStatus = Literal["ok", "error", "cost_cap", "timeout", "aborted"]
 STEP_STATUSES: tuple[StepStatus, ...] = get_args(StepStatus)
+
+
+def is_role(value: str) -> TypeGuard[Role]:
+    return value in ROLES
+
+
+def is_step_status(value: str) -> TypeGuard[StepStatus]:
+    return value in STEP_STATUSES
+
 
 StepKey = tuple[str, Role, int]
 

@@ -11,8 +11,6 @@ from pathlib import Path
 from typing import Self
 
 from autopilot.runner.base import (
-    ROLES,
-    STEP_STATUSES,
     Role,
     Runner,
     StepKey,
@@ -20,6 +18,8 @@ from autopilot.runner.base import (
     StepResult,
     check_model,
     format_key,
+    is_role,
+    is_step_status,
 )
 
 TRANSCRIPT_FORMAT = "autopilot-transcript"
@@ -86,7 +86,7 @@ def _number(obj: Mapping[str, object], name: str, where: str) -> float:
 
 def _parse_result(raw: Mapping[str, object], where: str) -> StepResult:
     status = _field(raw, "status", str, where)
-    if status not in STEP_STATUSES:
+    if not is_step_status(status):
         raise TranscriptFormatError(f"{where}: unknown status {status!r}")
     structured = raw.get("structured")
     if structured is not None and not isinstance(structured, dict):
@@ -103,7 +103,7 @@ def _parse_result(raw: Mapping[str, object], where: str) -> StepResult:
 
 def _parse_entry(data: Mapping[str, object], where: str) -> TranscriptEntry:
     role = _field(data, "role", str, where)
-    if role not in ROLES:
+    if not is_role(role):
         raise TranscriptFormatError(f"{where}: unknown role {role!r}")
     digest = data.get("prompt_sha256")
     if digest is not None and not isinstance(digest, str):
@@ -202,8 +202,8 @@ class FakeRunner:
             raise TranscriptMismatchError(
                 f"prompt for step {format_key(req.key)} does not match the recorded sha256"
             )
-        queue.popleft()
         check_model(req, entry.result)
+        queue.popleft()
         return entry.result
 
     def assert_all_consumed(self) -> None:
@@ -222,6 +222,10 @@ class TranscriptRecorder:
         self.path = path
         if path.exists() and path.stat().st_size > 0:
             load_transcript(path)
+            with path.open("rb+") as fh:
+                fh.seek(-1, 2)
+                if fh.read(1) != b"\n":
+                    fh.write(b"\n")
         else:
             header = {"format": TRANSCRIPT_FORMAT, "version": TRANSCRIPT_VERSION}
             path.write_text(json.dumps(header) + "\n", encoding="utf-8")

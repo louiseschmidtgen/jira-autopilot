@@ -81,13 +81,20 @@ def test_main_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
 
 def test_commit_msg_mode(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     message = tmp_path / "COMMIT_EDITMSG"
+    message.write_text("Add guard\n\nRefs " + ISSUE_KEY + "\n")
+    assert main(["--commit-msg", str(message)]) == 1
+    assert capsys.readouterr().out == f"{message}:3: jira_key\n"
+
+
+def test_commit_msg_scans_comments_and_scissors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # git -m and --cleanup=verbatim keep these lines, so they must be scanned.
+    message = tmp_path / "COMMIT_EDITMSG"
     message.write_text(
         "Add guard\n\n# On branch " + ISSUE_KEY + "/guard\n"
         "# ------------------------ >8 ------------------------\n"
         "+mentions " + ISSUE_KEY + " in the verbose diff\n"
     )
-    assert main(["--commit-msg", str(message)]) == 0
-
-    message.write_text("Add guard\n\nRefs " + ISSUE_KEY + "\n")
     assert main(["--commit-msg", str(message)]) == 1
-    assert capsys.readouterr().out == f"{message}:3: jira_key\n"
+    assert capsys.readouterr().out == f"{message}:3: jira_key\n{message}:5: jira_key\n"

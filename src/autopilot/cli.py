@@ -27,11 +27,17 @@ def _config_schema(_: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    args_list = list(sys.argv[1:] if argv is None else argv)
+    if args_list[:1] == ["check-public"]:
+        return public_content.main(args_list[1:])
+
     parser = argparse.ArgumentParser(prog="autopilot")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    check = sub.add_parser("check-public", help="scan files for data that must not be public")
-    check.add_argument("args", nargs=argparse.REMAINDER)
+    # Dispatched above so options such as --commit-msg reach the guard; listed for --help.
+    sub.add_parser(
+        "check-public", add_help=False, help="scan files for data that must not be public"
+    )
 
     config = sub.add_parser("config", help="inspect configuration")
     config_sub = config.add_subparsers(dest="config_command", required=True)
@@ -41,9 +47,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     schema = config_sub.add_parser("schema", help="print the configuration JSON schema")
     schema.set_defaults(func=_config_schema)
 
-    args = parser.parse_args(argv)
-    if args.command == "check-public":
-        return public_content.main(args.args)
+    args = parser.parse_args(args_list)
     result: int = args.func(args)
     return result
 

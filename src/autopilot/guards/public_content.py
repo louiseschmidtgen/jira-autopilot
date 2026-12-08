@@ -18,7 +18,6 @@ JIRA_PROJECT_KEYS: Final = ("KU",)
 _SKIP_DIRS: Final = frozenset(
     {".git", ".venv", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
 )
-_SCISSORS: Final = "# ------------------------ >8 ------------------------"
 _HOST_START: Final = r"(?<![\w.-])"
 _HOST_END: Final = r"(?![\w-])"
 
@@ -114,16 +113,6 @@ def tracked_files(repo: Path) -> list[Path]:
     return [repo / os.fsdecode(name) for name in listing.split(b"\0") if name]
 
 
-def _commit_message(text: str) -> str:
-    """Blank git comment lines and drop the verbose diff, keeping line numbers stable."""
-    lines: list[str] = []
-    for line in text.splitlines():
-        if line == _SCISSORS:
-            break
-        lines.append("" if line.startswith("#") else line)
-    return "\n".join(lines)
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """Print `path:line: rule` per finding; return 1 if anything was found, else 0."""
     parser = argparse.ArgumentParser(
@@ -133,13 +122,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "paths", nargs="*", type=Path, help="files or directories (default: tracked files)"
     )
-    parser.add_argument("--commit-msg", type=Path, metavar="FILE", help="commit message to scan")
+    parser.add_argument(
+        "--commit-msg",
+        type=Path,
+        metavar="FILE",
+        help="commit message to scan in full, including comment lines",
+    )
     args = parser.parse_args(argv)
 
     findings: list[Finding] = []
     if args.commit_msg is not None:
         message = args.commit_msg.read_text(encoding="utf-8", errors="replace")
-        findings.extend(scan_text(_commit_message(message), str(args.commit_msg)))
+        findings.extend(scan_text(message, str(args.commit_msg)))
     if args.paths:
         findings.extend(scan_paths(args.paths))
     elif args.commit_msg is None:

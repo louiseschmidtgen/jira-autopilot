@@ -109,3 +109,17 @@ def test_non_mapping_rejected(tmp_path: Path) -> None:
     bad.write_text("- 1\n- 2\n")
     with pytest.raises(ValueError, match="mapping"):
         load_config(bad)
+
+
+@pytest.mark.parametrize("value", [".inf", "-.inf", ".nan"])
+def test_non_finite_budget_rejected_from_yaml(tmp_path: Path, value: str) -> None:
+    path = tmp_path / "cfg.yaml"
+    path.write_text(f"budgets:\n  global_monthly: {value}\n")
+    with pytest.raises(ValidationError):
+        load_config(path)
+
+
+@pytest.mark.parametrize("value", [float("inf"), float("nan")])
+def test_non_finite_budget_rejected(value: float) -> None:
+    with pytest.raises(ValidationError):
+        Budgets(global_monthly=value)

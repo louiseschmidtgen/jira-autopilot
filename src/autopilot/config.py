@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 import yaml
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    PositiveFloat,
     PositiveInt,
     field_validator,
     model_validator,
 )
+
+FinitePositiveFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 
 class _Model(BaseModel):
@@ -36,10 +37,10 @@ class LoopLimits(_Model):
 class Budgets(_Model):
     """Spend caps in USD."""
 
-    per_step: PositiveFloat = 2.0
-    per_card_lifetime: PositiveFloat = 12.0
-    global_daily: PositiveFloat = 50.0
-    global_monthly: PositiveFloat = 400.0
+    per_step: FinitePositiveFloat = 2.0
+    per_card_lifetime: FinitePositiveFloat = 12.0
+    global_daily: FinitePositiveFloat = 50.0
+    global_monthly: FinitePositiveFloat = 400.0
 
     @model_validator(mode="after")
     def _ordered(self) -> Self:

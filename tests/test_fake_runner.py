@@ -129,6 +129,9 @@ def test_model_mismatch_raises() -> None:
     with pytest.raises(ModelMismatchError):
         runner.run_step(swapped)
 
+    _replay(runner)
+    runner.assert_all_consumed()
+
 
 @pytest.mark.parametrize(
     "lines",
@@ -169,6 +172,17 @@ def test_recorder_appends_to_existing_transcript(tmp_path: Path) -> None:
     replay.run_step(CONVERGE_STEPS[0])
     with pytest.raises(TranscriptExhaustedError):
         replay.run_step(CONVERGE_STEPS[0])
+
+
+def test_recorder_appends_after_missing_trailing_newline(tmp_path: Path) -> None:
+    path = tmp_path / "recorded.jsonl"
+    path.write_text(json.dumps(HEADER) + "\n" + json.dumps(_entry()), encoding="utf-8")
+    TranscriptRecorder(FakeRunner.from_jsonl(FIXTURE), path).run_step(CONVERGE_STEPS[0])
+
+    replay = FakeRunner.from_jsonl(path)
+    replay.run_step(CONVERGE_STEPS[0])
+    replay.run_step(CONVERGE_STEPS[0])
+    replay.assert_all_consumed()
 
 
 def test_assert_all_consumed_reports_leftovers() -> None:
