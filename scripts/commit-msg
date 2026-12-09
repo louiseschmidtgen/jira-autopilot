@@ -1,0 +1,9 @@
+#!/bin/sh
+# Block commit messages containing tracker keys, internal hosts,
+# private document links, email addresses or secrets.
+# Install: ln -s ../../scripts/commit-msg .git/hooks/commit-msg
+set -eu
+
+top=$(git rev-parse --show-toplevel)
+PYTHONPATH="$top/src${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m autopilot.guards.public_content \
+    --commit-msg "$1"
