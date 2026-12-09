@@ -1,0 +1,51 @@
+{
+  "issues": [
+    {
+      "id": "10001",
+      "key": "DEMO-1",
+      "fields": {
+        "summary": "Demo epic: observer phase",
+        "status": {"name": "In Progress"},
+        "issuetype": {"name": "Epic"},
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": "Umbrella for observer work."}]}
+          ]
+        },
+        "labels": [],
+        "updated": "2026-12-01T09:00:00.000+0000",
+        "customfield_10016": null
+      }
+    },
+    {
+      "id": "10002",
+      "key": "DEMO-2",
+      "fields": {
+        "summary": "Mirror cards into SQLite",
+        "status": {"name": "To Do"},
+        "issuetype": {"name": "Story"},
+        "parent": {"key": "DEMO-1"},
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {"type": "text", "text": "Context: "},
+                {"type": "inlineCard", "attrs": {"url": "https://github.com/demo/repo/issues/3"}}
+              ]
+            }
+          ]
+        },
+        "labels": ["sqlite", "observer"],
+        "updated": "2026-12-02T10:30:00.000+0000",
+        "customfield_10016": 3
+      }
+    }
+  ],
+  "nextPageToken": "page-2-token",
+  "isLast": false
+}

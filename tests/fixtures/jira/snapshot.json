@@ -1,0 +1,27 @@
+{
+  "issues": [
+    {
+      "key": "DEMO-10",
+      "fields": {
+        "summary": "Snapshot epic",
+        "status": {"name": "To Do"},
+        "issuetype": {"name": "Epic"},
+        "description": null,
+        "updated": "2026-12-04T12:00:00.000+0000"
+      }
+    },
+    {
+      "key": "DEMO-11",
+      "fields": {
+        "summary": "Snapshot story",
+        "status": {"name": "In Review"},
+        "issuetype": {"name": "Story"},
+        "parent": {"key": "DEMO-10"},
+        "description": "Plain text description.",
+        "labels": ["b", "a"],
+        "updated": "2026-12-05T12:00:00.000+0000",
+        "customfield_10016": 2
+      }
+    }
+  ]
+}

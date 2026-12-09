@@ -51,7 +51,7 @@ def test_defaults() -> None:
     assert (m.developer.ref, m.triage.ref, m.reviewer.ref, m.escalation.ref) == (
         "github-copilot/claude-sonnet-5.5",
         "github-copilot/claude-sonnet-5.5",
-        "github-copilot/gpt-5.2",
+        "github-copilot/gpt-6.2-sol",
         "github-copilot/claude-opus-5.5",
     )
     assert cfg.state_dir == Path.home() / ".local/state/autopilot"

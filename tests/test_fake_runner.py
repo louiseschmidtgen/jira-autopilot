@@ -25,7 +25,7 @@ from autopilot.runner import (
 
 FIXTURE = Path(__file__).parent / "fixtures" / "transcripts" / "dev_review_converge.jsonl"
 DEV_MODEL = "github-copilot/claude-sonnet-5.5"
-REVIEW_MODEL = "github-copilot/gpt-5.2"
+REVIEW_MODEL = "github-copilot/gpt-6.2-sol"
 HEADER = {"format": "autopilot-transcript", "version": 1}
 
 

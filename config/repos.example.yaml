@@ -1,0 +1,24 @@
+# Example repository catalog. The real file lives at <state_dir>/repos.yaml
+# (default ~/.local/state/autopilot/repos.yaml) and is never committed.
+#
+# Each key is a GitHub repository as owner/name. Cards whose triage proposes a
+# repository missing from this file are reported under "Unknown repos".
+
+repos:
+  example-org/service:
+    base_branch: main              # branch new work is cut from
+    checks:                        # each check is an argv list, run without a shell
+      lint: ["tox", "-e", "lint"]
+      unit: ["tox", "-e", "unit"]
+      integration: ["tox", "-e", "integration"]
+    reviewers: ["reviewer-handle"] # GitHub handles requested on draft PRs
+    protected_paths:               # glob patterns autopilot must never modify
+      - ".github/workflows/**"
+      - ".omp/**"
+
+  example-org/docs:
+    base_branch: develop
+    checks:
+      lint: ["make", "lint"]
+    reviewers: []
+    protected_paths: []

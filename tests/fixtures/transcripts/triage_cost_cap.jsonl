@@ -1,0 +1,2 @@
+{"format": "autopilot-transcript", "version": 1}
+{"unit_id": "DEMO-12", "role": "triager", "round": 1, "result": {"status": "cost_cap", "text": "", "structured": null, "cost_usd": 2.0, "model_ref": "github-copilot/claude-sonnet-5.5", "duration_s": 12.5}}

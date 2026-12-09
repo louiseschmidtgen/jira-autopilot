@@ -1,0 +1,18 @@
+{
+  "issues": [
+    {
+      "id": "10003",
+      "key": "DEMO-3",
+      "fields": {
+        "summary": "Render a digest",
+        "status": {"name": "To Do"},
+        "issuetype": {"name": "Task"},
+        "description": "## Goal\n\nPrint a **daily** digest.\n",
+        "labels": ["digest"],
+        "updated": "2026-12-03T08:15:00.000+0000",
+        "customfield_10016": 1.5
+      }
+    }
+  ],
+  "isLast": true
+}

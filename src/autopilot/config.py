@@ -99,6 +99,17 @@ class Gates(_Model):
     expiry_days: PositiveInt = 7
 
 
+class JiraSettings(_Model):
+    """Read-only Jira access. Credentials come from the named environment variables."""
+
+    site: str = Field(default="https://example.atlassian.net", pattern=r"^https://[^/\s]+$")
+    jql: str = Field(default="assignee = currentUser() AND resolution = Unresolved", min_length=1)
+    email_env: str = Field(default="AUTOPILOT_JIRA_EMAIL", pattern=r"^[A-Z_][A-Z0-9_]*$")
+    token_env: str = Field(default="AUTOPILOT_JIRA_TOKEN", pattern=r"^[A-Z_][A-Z0-9_]*$")
+    page_size: int = Field(default=100, ge=1, le=100)
+    timeout_s: PositiveInt = 30
+
+
 class ModelRoute(_Model):
     """A provider/model pair with its model family."""
 
@@ -121,7 +132,7 @@ class Models(_Model):
     triage: ModelRoute = ModelRoute(
         provider="github-copilot", model="claude-sonnet-5.5", family="claude"
     )
-    reviewer: ModelRoute = ModelRoute(provider="github-copilot", model="gpt-5.2", family="gpt")
+    reviewer: ModelRoute = ModelRoute(provider="github-copilot", model="gpt-6.2-sol", family="gpt")
     escalation: ModelRoute = ModelRoute(
         provider="github-copilot", model="claude-opus-5.5", family="claude"
     )
@@ -147,12 +158,23 @@ class AutopilotConfig(_Model):
     github_polling: GithubPolling = GithubPolling()
     gates: Gates = Gates()
     models: Models = Models()
+    jira: JiraSettings = JiraSettings()
     state_dir: Path = Field(default=Path("~/.local/state/autopilot"), validate_default=True)
 
     @field_validator("state_dir")
     @classmethod
     def _expand(cls, value: Path) -> Path:
         return value.expanduser()
+
+    @property
+    def db_path(self) -> Path:
+        """SQLite state database."""
+        return self.state_dir / "autopilot.db"
+
+    @property
+    def repos_path(self) -> Path:
+        """Local repository catalog (never committed)."""
+        return self.state_dir / "repos.yaml"
 
 
 def load_config(path: Path | None) -> AutopilotConfig:
